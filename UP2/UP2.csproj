@@ -73,9 +73,11 @@
     <Compile Include="Categories.cs">
       <DependentUpon>VeloDriveModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\ImageHelper.cs" />
     <Compile Include="Manufacturers.cs">
       <DependentUpon>VeloDriveModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\ProductCard.cs" />
     <Compile Include="OrderItems.cs">
       <DependentUpon>VeloDriveModel.tt</DependentUpon>
     </Compile>

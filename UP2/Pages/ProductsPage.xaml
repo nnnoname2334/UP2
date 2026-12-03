@@ -40,10 +40,143 @@
             </DockPanel>
         </Border>
 
-        <TextBlock Grid.Row="1"
-                   Text="Здесь будет список товаров"
-                   FontSize="18"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"/>
+        <ListBox x:Name="ProductsListBox"
+                 Grid.Row="1"
+                 Margin="12"
+                 BorderThickness="0"
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Margin" Value="0,0,0,10"/>
+                    <Setter Property="Background" Value="White"/>
+                    <Setter Property="Foreground" Value="Black"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="Black"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                    <ContentPresenter/>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <!-- Скидка больше 15% -->
+                        <DataTrigger Binding="{Binding HasHighDiscount}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource DiscountBackgroundBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </DataTrigger>
+                        <!-- Нет на складе: этот триггер идёт последним, поэтому главнее скидки -->
+                        <DataTrigger Binding="{Binding IsOutOfStock}" Value="True">
+                            <Setter Property="Background" Value="{StaticResource OutOfStockBrush}"/>
+                            <Setter Property="Foreground" Value="Black"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ListBox.ItemContainerStyle>
+
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Фото -->
+                        <Border Grid.Column="0"
+                                Width="200"
+                                Height="140"
+                                Background="White"
+                                BorderBrush="Black"
+                                BorderThickness="1"
+                                Margin="0,0,12,0">
+                            <Image Source="{Binding Photo}" Stretch="Uniform"/>
+                        </Border>
+
+                        <!-- Основные данные -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}"
+                                       FontWeight="Bold"
+                                       FontSize="16"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,4"/>
+                            <TextBlock TextWrapping="Wrap">
+                                <Run Text="Описание товара: "/>
+                                <Run Text="{Binding Description, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock>
+                                <Run Text="Производитель: "/>
+                                <Run Text="{Binding ManufacturerName, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock>
+                                <Run Text="Поставщик: "/>
+                                <Run Text="{Binding SupplierName, Mode=OneWay}"/>
+                            </TextBlock>
+
+                            <!-- Цена на светлой плашке: красный и чёрный цвета читаются на любом фоне строки -->
+                            <Border Background="White"
+                                    CornerRadius="4"
+                                    Padding="6,2"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,2">
+                                <StackPanel Orientation="Horizontal" TextElement.Foreground="Black">
+                                    <TextBlock Text="Цена: "/>
+                                    <TextBlock Text="{Binding PriceText}"
+                                               Foreground="Red"
+                                               TextDecorations="Strikethrough"
+                                               Margin="0,0,8,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock"
+                                                   BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasDiscount}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding FinalPriceText}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock>
+                                <Run Text="Единица измерения: "/>
+                                <Run Text="{Binding UnitName, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock>
+                                <Run Text="Количество на складе: "/>
+                                <Run Text="{Binding StockQuantity, Mode=OneWay}"/>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- Действующая скидка -->
+                        <Border Grid.Column="2"
+                                BorderBrush="Black"
+                                BorderThickness="1"
+                                Margin="12,0,0,0"
+                                Padding="8">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Действующая скидка"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"/>
+                                <TextBlock Text="{Binding DiscountText}"
+                                           FontSize="26"
+                                           FontWeight="Bold"
+                                           TextAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Page>
