@@ -60,6 +60,11 @@ namespace UP2
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
+            // Заказы видят менеджер и администратор
+            OrdersButton.Visibility = Session.CanViewOrders
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
             LoadProducts();
             isReady = true;
             ApplyFilters();
@@ -332,6 +337,10 @@ namespace UP2
         private void Filters_Changed(object sender, SelectionChangedEventArgs e)
         {
             ApplyFilters();
+        }
+        private void OrdersButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new OrdersPage());
         }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
