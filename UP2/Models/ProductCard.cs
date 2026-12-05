@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Media.Imaging;
 
 namespace UP2
@@ -31,6 +32,9 @@ namespace UP2
         public int StockQuantity { get; set; }
 
         public BitmapImage Photo { get; set; }
+        public Visibility AdminButtonVisibility => Session.CanEdit
+    ? Visibility.Visible
+    : Visibility.Collapsed;
 
         public string Title => CategoryName + " | " + ProductName;
 

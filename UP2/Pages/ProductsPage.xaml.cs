@@ -55,6 +55,11 @@ namespace UP2
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
+            // Добавлять товары может только администратор
+            AddProductButton.Visibility = Session.CanEdit
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
             LoadProducts();
             isReady = true;
             ApplyFilters();
@@ -206,6 +211,117 @@ namespace UP2
                 default:
                     return products;
             }
+        }
+
+        // Открывает форму товара; productId = null означает добавление нового товара
+        private void OpenEditor(int? productId)
+        {
+            var window = new ProductEditWindow(productId);
+
+            if (!window.CanOpen)
+            {
+                return;
+            }
+
+            window.Owner = Window.GetWindow(this);
+
+            // Окно модальное, поэтому открыть вторую форму редактирования одновременно нельзя
+            if (window.ShowDialog() == true)
+            {
+                LoadProducts();
+                ApplyFilters();
+            }
+        }
+
+        private void AddProductButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenEditor(null);
+        }
+
+        private void ProductsListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var card = ProductsListBox.SelectedItem as ProductCard;
+
+            if (card == null)
+            {
+                return;
+            }
+
+            // Сбрасываем выделение, чтобы тот же товар можно было открыть повторно
+            ProductsListBox.SelectedItem = null;
+
+            if (Session.CanEdit)
+            {
+                OpenEditor(card.ProductId);
+            }
+        }
+
+        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        {
+            int productId = (int)((Button)sender).Tag;
+            ProductCard card = allProducts.FirstOrDefault(p => p.ProductId == productId);
+
+            if (card == null)
+            {
+                return;
+            }
+
+            MessageBoxResult answer = MessageBox.Show(
+                "Удалить товар «" + card.ProductName + "»? Это действие нельзя отменить.",
+                "Подтверждение удаления",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (answer != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            try
+            {
+                using (var context = new VeloDriveDBEntities())
+                {
+                    // Товар, который есть в заказе, удалять нельзя
+                    if (context.OrderItems.Any(oi => oi.ProductId == productId))
+                    {
+                        MessageBox.Show(
+                            "Этот товар удалить нельзя: он присутствует в заказах. Сначала удалите заказы с этим товаром или измените их состав.",
+                            "Удаление невозможно",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    Products product = context.Products.Find(productId);
+
+                    if (product != null)
+                    {
+                        string photoPath = product.PhotoPath;
+
+                        context.Products.Remove(product);
+                        context.SaveChanges();
+
+                        // Фото удаляем, если им не пользуется другой товар
+                        if (!string.IsNullOrEmpty(photoPath)
+                            && !context.Products.Any(p => p.PhotoPath == photoPath))
+                        {
+                            ImageHelper.DeletePhoto(photoPath);
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(
+                    "Не удалось удалить товар. Проверьте, что SQL Server запущен, и повторите попытку.",
+                    "Ошибка удаления",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                return;
+            }
+
+            LoadProducts();
+            ApplyFilters();
         }
 
         private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
