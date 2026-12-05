@@ -6,6 +6,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -39,9 +40,46 @@
                            Margin="16,0,0,0"/>
             </DockPanel>
         </Border>
+        <Border x:Name="ControlsPanel"
+                Grid.Row="1"
+                Padding="12,10,12,0"
+                Visibility="Collapsed">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Поиск" Margin="0,0,0,2"/>
+                        <TextBox x:Name="SearchTextBox"
+                                 TextChanged="SearchTextBox_TextChanged"
+                                 ToolTip="Поиск по артикулу, названию, категории, описанию, производителю и поставщику"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Text="Сортировка" Margin="0,0,0,2"/>
+                        <ComboBox x:Name="SortComboBox"
+                                  Width="230"
+                                  SelectionChanged="Filters_Changed"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Размер скидки" Margin="0,0,0,2"/>
+                        <ComboBox x:Name="DiscountFilterComboBox"
+                                  Width="190"
+                                  SelectionChanged="Filters_Changed"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock x:Name="ResultCountTextBlock" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
 
         <ListBox x:Name="ProductsListBox"
-                 Grid.Row="1"
+                 Grid.Row="2"
                  Margin="12"
                  BorderThickness="0"
                  HorizontalContentAlignment="Stretch"
@@ -178,5 +216,12 @@
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
+        <TextBlock x:Name="EmptyResultTextBlock"
+                   Grid.Row="2"
+                   Text="Товары по заданным условиям не найдены. Измените текст поиска или параметры фильтра."
+                   FontSize="16"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visibility="Collapsed"/>
     </Grid>
 </Page>
